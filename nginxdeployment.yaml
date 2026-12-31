@@ -1,23 +1,37 @@
 apiVersion: apps/v1
-kind: Deployment 
+kind: Deployment
 metadata:
-   name: nginx-deployment
-   namespace: platform-lab
-   labels:
-     app: frontend
+  name: nginx-deployment
+  namespace: platform-lab
+  labels:
+    app: frontend
+
 spec:
   replicas: 1
   selector:
     matchLabels:
-        app: frontend
+      app: frontend
+
   template:
     metadata:
       labels:
         app: frontend
+
     spec:
       containers:
-      - name: nginx
-        image: nginx:stable-alpine
-        ports:
-        - containerPort: 80
+        - name: nginx
+          image: nginx:stable-alpine
 
+          ports:
+            - containerPort: 80
+
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+
+      volumes:
+        - name: config
+          configMap:
+            name: nginx-config
